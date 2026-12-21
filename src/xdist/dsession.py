@@ -580,9 +580,9 @@ def get_default_max_worker_restart(config: pytest.Config) -> int | None:
 
     Use a reasonable default to avoid workers from restarting endlessly due to crashing collections (#226).
     """
-    result_str: str | None = config.option.maxworkerrestart
-    if result_str is not None:
-        result = int(result_str)
+    result_value: int | str | None = config.option.maxworkerrestart
+    if result_value is not None:
+        result = int(result_value)
     elif config.option.numprocesses:
         # if --max-worker-restart was not provided, use a reasonable default (#226)
         result = config.option.numprocesses * 4

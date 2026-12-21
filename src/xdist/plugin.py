@@ -199,6 +199,7 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         action="store",
         default=None,
         dest="maxworkerrestart",
+        type=int,
         help="Maximum number of workers that can be restarted "
         "when crashed (set to zero to disable this feature)",
     )

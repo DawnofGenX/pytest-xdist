@@ -57,6 +57,18 @@ def test_dist_incompatibility_messages(pytester: pytest.Pytester) -> None:
     assert "incompatible" in result.stderr.str()
 
 
+def test_max_worker_restart_rejects_non_integer(
+    pytester: pytest.Pytester,
+) -> None:
+    pytester.makepyfile("def test_ok(): pass")
+    result = pytester.runpytest_subprocess("-n1", "--max-worker-restart=abc")
+    assert result.ret == pytest.ExitCode.USAGE_ERROR
+    assert "INTERNALERROR" not in result.stdout.str()
+    result.stderr.fnmatch_lines(
+        ["*argument --max-worker-restart: invalid int value: 'abc'*"]
+    )
+
+
 def test_dist_options(pytester: pytest.Pytester) -> None:
     from xdist.plugin import pytest_cmdline_main as check_options
 
