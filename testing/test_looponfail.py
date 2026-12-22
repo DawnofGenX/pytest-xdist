@@ -344,6 +344,25 @@ class TestLooponFailing:
 
 
 class TestFunctional:
+    def test_collection_hooks_run_once(self, pytester: pytest.Pytester) -> None:
+        pytester.makeconftest(
+            textwrap.dedent(
+                """
+                def pytest_collection_modifyitems(items):
+                    print("MODIFYITEMS")
+
+                def pytest_collection_finish(session):
+                    print("COLLECTIONFINISHED")
+                """
+            )
+        )
+        pytester.makepyfile("def test_pass(): pass")
+        child = pytester.spawn_pytest("-f -s", expect_timeout=30.0)
+        child.expect("waiting for changes")
+        assert child.before.count(b"MODIFYITEMS") == 1
+        assert child.before.count(b"COLLECTIONFINISHED") == 1
+        child.kill(15)
+
     def test_fail_to_ok(self, pytester: pytest.Pytester) -> None:
         p = pytester.makepyfile(
             textwrap.dedent(
